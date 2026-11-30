@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Indieningen</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#29335c">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#e3e6ea;--ac:#2563eb;--acx:#fff;--bad:#b91c1c;--pos:#15803d;--warn:#b45309;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--tx:#e8eaed;--mut:#9aa3ae;--bd:#2c333d;--ac:#5b8def;--acx:#0b1220;--bad:#f87171;--pos:#4ade80;--warn:#fbbf24}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+h2{font-size:18px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+input{padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+button{padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.hint{color:var(--mut);font-size:12px}.err{color:var(--bad);font-size:13px}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bd)}
+.top div{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.top strong{flex:1;font-size:16px}
+a.btn{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.sp{flex:1}
+.ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ks div{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:var(--card)}
+.ks span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.ks b{font-size:20px;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:8px 6px;border-bottom:2px solid var(--bd);white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid var(--bd);vertical-align:top}
+td a{color:inherit;text-decoration:none;display:block}td a:hover .s{text-decoration:underline}
+.s{font-weight:600}.s.ok{color:var(--pos)}.s.warn{color:var(--warn)}.s.no{color:var(--bad)}.s.leeg{color:var(--mut);font-weight:400}
+.d{font-size:12px;color:var(--mut)}
+@media (max-width:700px){main{padding:12px 12px 32px}button,input{min-height:42px;font-size:16px}.ks{grid-template-columns:1fr}
+table thead{display:none}table tr{display:block;padding:10px 4px;border-bottom:1px solid var(--bd)}table td{display:block;border:0;padding:3px 0}
+table td[data-l]:before{content:attr(data-l);display:inline-block;width:100px;font-size:12px;color:var(--mut)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="login" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center"><div class="card" style="width:min(340px,92vw)"><h2>Aanmelden</h2><label for="le">E-mail</label><input id="le" type="email" autocomplete="username" style="width:100%"><label for="lp" style="margin-top:8px">Wachtwoord</label><input id="lp" type="password" autocomplete="current-password" style="width:100%"><p><button class="p" id="li">Aanmelden</button> <span id="lm" class="hint"></span></p></div></div>
+<header class="top"><div><a href="../home/" class="btn">&larr; Home</a><strong>Indieningen</strong><button id="so" style="font-size:12px">Afmelden</button></div></header>
+<main id="app">
+<div class="bar">
+<button id="prev" aria-label="Vorige maand">&larr;</button>
+<input type="month" id="maand" aria-label="Maand">
+<button id="next" aria-label="Volgende maand">&rarr;</button>
+<strong id="mlabel"></strong>
+<span class="sp"></span>
+<button id="exp">Exporteer CSV</button>
+</div>
+<div class="ks" id="sum"></div>
+<div class="card"><div class="wrap" id="list"><p class="hint">Laden…</p></div></div>
+<p class="hint">Per hotel: wanneer de stocktelling en de kassa van deze maand ingediend zijn, en hoeveel refunds het hotel in deze maand indiende. Na het indienen kan het hotel die maand niet meer wijzigen; een beheerder kan een indiening heropenen in de module zelf. Klik op een vakje om die module voor dat hotel te openen. De lijst werkt vanzelf bij.</p>
+</main>
+<div id="noaccess" hidden style="max-width:600px;margin:40px auto;padding:0 14px"><div class="card"><h2>Enkel voor beheerders</h2><p class="hint">Dit overzicht is enkel beschikbaar voor beheerders.</p><p><a href="../home/" class="btn">&larr; Terug naar home</a></p></div></div>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){})})</script>
+<script src="../gedeeld/supabase.min.js"></script>
+<script src="../gedeeld/config.js"></script>
+<script src="../gedeeld/supabase-adapter.js"></script>
+<script>
+// Dashboard indieningen (enkel beheerders). Leest: hotel_months (ingediend / kassa.ingediend), locks, refunds.
+var KEY="stocktelling-hotel",sb=null,db=null,H={},MO={},LK={},RF={},OPEN={},rows=[];
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function pad(x){return(x<10?"0":"")+x}
+var now=new Date();$("maand").value=now.getFullYear()+"-"+pad(now.getMonth()+1);
+function mk(){return $("maand").value}
+function shift(k,d){var p=k.split("-"),t=new Date(+p[0],+p[1]-1+d,1);return t.getFullYear()+"-"+pad(t.getMonth()+1)}
+function label(k){var p=k.split("-");return new Date(+p[0],+p[1]-1,1).toLocaleDateString("nl-BE",{month:"long",year:"numeric"})}
+function fdt(s){var d=new Date(s);return !s||isNaN(d)?"":d.toLocaleString("nl-BE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function fdat(s){var d=new Date(s);return !s||isNaN(d)?"":d.toLocaleDateString("nl-BE",{day:"numeric",month:"short"})}
+var fm=new Intl.NumberFormat("nl-BE",{style:"currency",currency:"EUR"});
+
+function load(){
+if(!sb)return;var k=mk();if(!/^\d{4}-\d{2}$/.test(k))return;
+$("mlabel").textContent=label(k);
+var p=k.split("-"),van=new Date(+p[0],+p[1]-1,1).toISOString(),tot=new Date(+p[0],+p[1],1).toISOString();
+Promise.all([
+sb.from("hotel_months").select("hotel_id,ingediend:data->>ingediend,gewijzigd:data->>gewijzigd,ki:data->kassa->>ingediend,kg:data->kassa->>gewijzigd,kassa:data->kassa").eq("month",k),
+sb.from("locks").select("hotel_id,closed").eq("month",k),
+sb.from("refunds").select("hotel_id,status,afgesloten_op,bedrag").gte("afgesloten_op",van).lt("afgesloten_op",tot),
+sb.from("refunds").select("hotel_id").eq("status","open")
+]).then(function(r){
+r.forEach(function(x,i){if(x.error&&!(i>=2&&/refunds/.test(x.error.message||"")))throw x.error});
+MO={};(r[0].data||[]).forEach(function(x){MO[x.hotel_id]=x});
+LK={};(r[1].data||[]).forEach(function(x){if(x.closed)LK[x.hotel_id]=true});
+RF={};(r[2].data||[]).forEach(function(x){var o=RF[x.hotel_id]=RF[x.hotel_id]||{n:0,s:0,last:""};o.n++;o.s+=+x.bedrag;if(x.afgesloten_op>o.last)o.last=x.afgesloten_op});
+OPEN={};(r[3].data||[]).forEach(function(x){OPEN[x.hotel_id]=(OPEN[x.hotel_id]||0)+1});
+render();
+}).catch(function(e){$("list").innerHTML='<p class="err">Laden mislukt: '+esc(e.message||e)+'</p>'});
+}
+function cel(ing,gew,heeft,mod,id,lbl){
+var t,c;
+if(ing){var ch=gew&&gew>ing;c=ch?"warn":"ok";t='<span class="s '+c+'">✓ '+(ch?"Ingediend, nadien gewijzigd":"Ingediend")+'</span><div class="d">'+fdt(ing)+(ch?' · gewijzigd '+fdt(gew):'')+'</div>'}
+else if(heeft){c="no";t='<span class="s no">Nog niet ingediend</span><div class="d">wel al gegevens ingevuld</div>'}
+else{c="leeg";t='<span class="s leeg">Nog niet ingediend</span><div class="d">nog niets ingevuld</div>'}
+return{c:c,h:'<td data-l="'+lbl+'"><a href="../'+mod+'/" data-h="'+esc(id)+'">'+t+'</a></td>'};
+}
+function hasKassa(o){if(!o||typeof o!=="object")return false;return Object.keys(o).some(function(k){if(k==="ingediend"||k==="gewijzigd")return false;var v=o[k];return v&&typeof v==="object"?hasKassa(v):String(v==null?"":v).trim()!==""})}
+function render(){
+var ids=Object.keys(H).sort(function(a,b){return H[a].localeCompare(H[b])}),k=mk(),ns=0,nk=0,nr=0;
+rows=[["Hotel","Maand","Stocktelling","Stock ingediend op","Stock gewijzigd na indienen","Kassa","Kassa ingediend op","Kassa gewijzigd na indienen","Refunds ingediend","Bedrag refunds","Laatste refund","Refunds nog open"]];
+if(!ids.length){$("list").innerHTML='<p class="hint">Nog geen hotels.</p>';$("sum").innerHTML="";return}
+var h='<table><thead><tr><th>Hotel</th><th>Stocktelling</th><th>Kassa</th><th>Refunds (ingediend in '+esc(label(k))+')</th></tr></thead><tbody>';
+ids.forEach(function(id){
+var m=MO[id]||{},rf=RF[id],op=OPEN[id]||0;
+var a=cel(m.ingediend,m.gewijzigd,!!MO[id],"stocktelling",id,"Stock"),b=cel(m.ki,m.kg,hasKassa(m.kassa),"kassa",id,"Kassa");
+if(m.ingediend)ns++;if(m.ki)nk++;if(rf)nr++;
+var r=rf?'<span class="s ok">'+rf.n+' ingediend</span><div class="d">'+fm.format(rf.s)+' · laatste '+fdat(rf.last)+'</div>':'<span class="s leeg">Geen</span>';
+if(op)r+='<div class="d">'+op+' nog open (niet ingediend)</div>';
+h+='<tr><td><strong>'+esc(H[id])+'</strong>'+(LK[id]?' <span class="d">🔒 afgesloten</span>':'')+'</td>'+a.h+b.h+'<td data-l="Refunds"><a href="../refunds/" data-h="'+esc(id)+'">'+r+'</a></td></tr>';
+rows.push([H[id],k,m.ingediend?"Ingediend":"Nog niet ingediend",fdt(m.ingediend),m.ingediend&&m.gewijzigd>m.ingediend?fdt(m.gewijzigd):"",m.ki?"Ingediend":"Nog niet ingediend",fdt(m.ki),m.ki&&m.kg>m.ki?fdt(m.kg):"",rf?rf.n:0,rf?String(rf.s.toFixed(2)).replace(".",","):"0",rf?fdat(rf.last):"",op]);
+});
+h+='</tbody></table>';
+$("list").innerHTML=h;
+var n=ids.length;
+$("sum").innerHTML='<div><span>Stocktelling ingediend</span><b>'+ns+' / '+n+'</b></div><div><span>Kassa ingediend</span><b>'+nk+' / '+n+'</b></div><div><span>Hotels met ingediende refunds</span><b>'+nr+' / '+n+'</b></div>';
+}
+$("list").onclick=function(e){var a=e.target.closest("a[data-h]");if(a)try{localStorage.setItem(KEY,a.getAttribute("data-h"))}catch(_){}};
+$("maand").onchange=load;
+$("prev").onclick=function(){$("maand").value=shift(mk(),-1);load()};
+$("next").onclick=function(){$("maand").value=shift(mk(),1);load()};
+function cell(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}
+$("exp").onclick=function(){
+var csv="﻿"+rows.map(function(r){return r.map(function(v){return typeof v==="number"?String(v):cell(v)}).join(";")}).join("\r\n");
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="indieningen-"+mk()+".csv";document.body.appendChild(a);a.click();a.remove();
+};
+var lt=null;function later(){clearTimeout(lt);lt=setTimeout(load,400)}
+Promise.all([claude.use("db"),claude.use("user")]).then(function(r){
+db=r[0];sb=window.sbClient;
+return r[1].canEdit().then(function(ad){
+if(!ad){$("app").hidden=true;$("noaccess").hidden=false;return}
+db.collection("hotels").onSnapshot(function(s){H={};s.docs.forEach(function(d){H[d.id]=(d.data()||{}).name||d.id});render()},function(){});
+load();
+["hotel_months","locks","refunds"].forEach(function(t){sb.channel("dash-"+t+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table:t},later).subscribe()});
+});
+}).catch(function(e){$("list").innerHTML='<p class="err">Laden mislukt: '+esc(e&&e.message||e)+'</p>'});
+</script>
+</body>
+</html>
