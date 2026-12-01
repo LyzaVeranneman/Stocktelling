@@ -1,6 +1,7 @@
 // Export van alle ingevulde stocktelling-gegevens naar Excel (.xlsx).
-// - Tabblad "Overzicht": per hotel, maand en categorie de waardes en de indienstatus.
-// - Eén tabblad per categorie (rubriek) met alle productregels van alle maanden.
+// - Enkel de maand die je in de stocktelling bekijkt.
+// - Tabblad "Overzicht": per hotel en categorie de waardes en de indienstatus.
+// - Eén tabblad per categorie (rubriek) met alle productregels van die maand.
 // - Enkel voor beheerders: kiest "dit hotel" of "alle hotels". Hotels zien de export niet.
 // Het Excel-bestand wordt in de browser gemaakt (geen externe bibliotheek nodig).
 (function(){
@@ -13,8 +14,8 @@ function datumTekst(s){if(!s)return"";var d=new Date(s);return isNaN(d)?String(s
 function tijdTekst(s){var d=new Date(s);return !s||isNaN(d)?"":d.toLocaleString("nl-BE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}
 
 // ---- Gegevens verzamelen (zelfde berekening als het scherm) ----
-function regels(naam,id,M,L){
-var uit={overzicht:[],cats:{}},ks=Object.keys(M).filter(function(k){return /^\d{4}-\d{2}$/.test(k)}).sort();
+function regels(naam,id,M,L,maand){
+var uit={overzicht:[],cats:{}},ks=M[maand]?[maand]:[];   // vorige maand blijft nodig voor de beginwaardes
 ks.forEach(function(k){
 var m=M[k]||{},pv=M[vorige(k)],cats=m.cats||{},af=L&&L[id+"_"+k]?"ja":"";
 Object.keys(cats).forEach(function(c){
@@ -31,11 +32,11 @@ if(n)uit.overzicht.push([naam,k,maandNaam(k),datumTekst(m.datum),c,n,T.wb,T.we,T
 });
 return uit;
 }
-function verzamel(alle){
-if(!alle)return Promise.resolve([regels(H[hid]||"",hid,S.months,L)]);
+function verzamel(alle,maand){
+if(!alle)return Promise.resolve([regels(H[hid]||"",hid,S.months,L,maand)]);
 var ids=Object.keys(H).sort(function(a,b){return String(H[a]).localeCompare(String(H[b]))});
 return Promise.all(ids.map(function(id){
-return db.collection("hotels/"+id+"/months").get().then(function(s){var M={};s.docs.forEach(function(d){M[d.id]=d.data()});return regels(H[id],id,M,L)});
+return db.collection("hotels/"+id+"/months").get().then(function(s){var M={};s.docs.forEach(function(d){M[d.id]=d.data()});return regels(H[id],id,M,L,maand)});
 }));
 }
 
@@ -107,14 +108,15 @@ return new Blob(delen.concat(cd,[eind]),{type:"application/vnd.openxmlformats-of
 // ---- Export maken ----
 function maak(alle){
 if(!isAdmin)return Promise.resolve();
-var st=$("xst");st.textContent="Bezig…";
-return verzamel(alle).then(function(lijst){
+var st=$("xst"),maand=cm;if(!maand)return Promise.resolve();
+st.textContent="Bezig…";
+return verzamel(alle,maand).then(function(lijst){
 var ov=[],cats={},volg=[];
 lijst.forEach(function(u){ov=ov.concat(u.overzicht);Object.keys(u.cats).forEach(function(c){if(!cats[c]){cats[c]=[];volg.push(c)}cats[c]=cats[c].concat(u.cats[c])})});
 var basis=(typeof CATS!=="undefined"?CATS:[]);
 volg.sort(function(a,b){var ia=basis.indexOf(a),ib=basis.indexOf(b);if(ia<0)ia=99;if(ib<0)ib=99;return ia-ib||a.localeCompare(b)});
 ov.sort(function(a,b){return String(a[0]).localeCompare(String(b[0]))||(a[1]<b[1]?-1:a[1]>b[1]?1:0)||volg.indexOf(a[4])-volg.indexOf(b[4])});
-if(!ov.length){st.textContent="Er zijn nog geen ingevulde gegevens om te exporteren.";return}
+if(!ov.length){st.textContent="Geen ingevulde gegevens voor "+maandNaam(maand)+(alle?"":" bij dit hotel")+".";return}
 var g={},bladen=[];
 var kopO=["Hotel","Maand","Maandnaam","Datum telling","Categorie","Aantal producten","Waarde begin","Waarde eind","Waarde beweging","Ingediend op","Maand afgesloten"];
 bladen.push({naam:naamBlad("Overzicht",g),xml:blad(kopO,ov,[0,0,0,0,0,3,2,2,2,0,0],[24,10,16,13,22,10,15,15,16,18,10]),filter:kol(kopO.length-1)+(ov.length+1)});
@@ -122,9 +124,9 @@ var kopC=["Hotel","Maand","Maandnaam","Datum telling","Product","Eenheid","Prijs
 volg.forEach(function(c){
 bladen.push({naam:naamBlad(c,g),xml:blad(kopC,cats[c],[0,0,0,0,0,0,2,3,3,3,2,2,2],[24,10,16,13,30,10,13,9,9,10,14,14,15]),filter:kol(kopC.length-1)+(cats[c].length+1)});
 });
-var bestand="stocktelling-"+(alle?"alle-hotels":String(H[hid]||"hotel").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))+"-"+new Date().toISOString().slice(0,10)+".xlsx";
+var bestand="stocktelling-"+(alle?"alle-hotels":String(H[hid]||"hotel").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))+"-"+maand+".xlsx";
 var blob=werkboek(bladen);
-var klaar=function(){st.textContent="\u2713 Excel gemaakt: "+(bladen.length-1)+" categorie"+(bladen.length-1===1?"":"ën")+", "+ov.length+" regels in het overzicht."};
+var klaar=function(){st.textContent="\u2713 Excel van "+maandNaam(maand)+" gemaakt: "+(bladen.length-1)+" categorie"+(bladen.length-1===1?"":"ën")+"."};
 if(typeof dl!=="undefined"&&dl&&dl.save)return dl.save({filename:bestand,data:blob}).then(klaar);
 var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=bestand;document.body.appendChild(a);a.click();a.remove();klaar();
 }).catch(function(e){st.textContent="Exporteren mislukt"+(e&&(e.message||e.code)?": "+(e.message||e.code):"")});
@@ -134,9 +136,9 @@ window.exportExcel=maak;
 // ---- Knop(pen) ----
 var meta=document.querySelector(".card.meta");
 if(meta){var w=document.createElement("div");w.id="xbox";w.hidden=true;
-w.innerHTML='<label>Exporteren naar Excel</label><button id="xhotel">Dit hotel</button> <button id="xalle" hidden>Alle hotels</button> <span id="xst" class="hint"></span>';
+w.innerHTML='<label id="xlab">Exporteren naar Excel</label><button id="xhotel">Dit hotel</button> <button id="xalle" hidden>Alle hotels</button> <span id="xst" class="hint"></span>';
 meta.appendChild(w)}
-function knoppen(){var x=$("xbox"),a=$("xalle"),h=$("xhotel");if(!x||!a||!h)return;x.hidden=!isAdmin;a.hidden=!isAdmin;h.disabled=!hid}
+function knoppen(){var x=$("xbox"),a=$("xalle"),h=$("xhotel");if(!x||!a||!h)return;x.hidden=!isAdmin;a.hidden=!isAdmin;h.disabled=!hid;var l=$("xlab");if(l)l.textContent="Exporteren naar Excel"+(cm?" ("+maandNaam(cm)+")":"")}
 document.addEventListener("click",function(e){var t=e.target&&e.target.id;if(!isAdmin)return;if(t==="xhotel"&&hid)maak(false);else if(t==="xalle"&&isAdmin)maak(true)});
 var oldShow=window.show;window.show=function(){var r=oldShow.apply(this,arguments);knoppen();return r};
 knoppen();
