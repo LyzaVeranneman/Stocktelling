@@ -47,3 +47,4 @@ Later koppelen aan de live omgeving: zie `KOPPELEN-AAN-LIVE.md`.
 - Een hotel vult bij de eerste keer de hotelnaam in.
 - Een gratis Supabase-project kan na een langere periode zonder gebruik gepauzeerd worden. Je kan het in het dashboard weer starten.
 - Maak af en toe een back-up (Supabase > Database > Backups, of exporteer de tabellen).
+##https://lyzaveranneman.github.io/Stocktelling/stocktelling/
