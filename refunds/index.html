@@ -2,6 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Refunds</title>
@@ -12,19 +13,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#e3e6ea;--ac:#2563eb;--acx:#fff;--inp:#fff7d6;--bad:#b91c1c;--pos:#15803d;--warn:#b45309;
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#e3e6ea;--ac:#29335c;--acx:#fff;--inp:#fff7d6;--bad:#b91c1c;--pos:#15803d;--warn:#b45309;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--tx:#e8eaed;--mut:#9aa3ae;--bd:#2c333d;--ac:#5b8def;--acx:#0b1220;--inp:#3a3414;--bad:#f87171;--pos:#4ade80;--warn:#fbbf24}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
-h2{font-size:18px;margin:0 0 10px}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+h2{font-size:18px;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
-label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
-input,select,textarea{width:100%;padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
 .f input,.f textarea{background:var(--inp)}
 textarea{min-height:64px;resize:vertical}
-button{padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+button{padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 button.ok{border-color:var(--pos);color:var(--pos)}button.no{border-color:var(--bad);color:var(--bad)}
@@ -32,12 +32,12 @@ button.ok{border-color:var(--pos);color:var(--pos)}button.no{border-color:var(--
 .err{color:var(--bad);font-size:13px}
 .chk{font-size:12px;margin-top:4px;min-height:16px}.chk.ok{color:var(--pos)}.chk.no{color:var(--bad)}.chk.warn{color:var(--warn)}
 .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bd)}
-.top div{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.top div{max-width:1100px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
 .top strong{flex:1;font-size:16px}
-a.btn{display:inline-flex;align-items:center;padding:7px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none}
+a.btn{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.bar label{margin:0}.bar select{width:auto;max-width:260px}.bar input{width:200px}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow-x:auto;max-width:100%}
-.seg button{border:0;border-radius:0;padding:7px 12px;white-space:nowrap;flex:none}.seg button.on{background:var(--ac);color:var(--acx)}
+.seg button{border:0;border-radius:0;padding:8px 12px;white-space:nowrap;flex:none}.seg button.on{background:var(--ac);color:var(--acx)}
 .sp{flex:1}
 .ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .ks div{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--card)}
@@ -77,11 +77,12 @@ body{background:#fff}.top,#app>*:not(#detail),#detail>.noprint,#login{display:no
 main{padding:0;max-width:none}#detail{border:0;padding:0;margin:0}.sheet{border:0;max-width:none;padding:0}
 }
 [hidden]{display:none!important}
+.top{background:#29335c;color:#fff;border-bottom:0}.top strong{display:flex;align-items:center;gap:12px}.mark{display:inline-flex;gap:4px}.mark i{width:12px;height:12px;border-radius:50%;background:#ff5d2a}.mark i+i{background:#fff}.top .btn,.top button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;transition:background-color .15s}.top .btn:hover,.top button:hover{background:rgba(255,255,255,.16)}:focus-visible{outline:2px solid #ff5d2a;outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="login" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center"><div class="card" style="width:min(340px,92vw)"><h2>Aanmelden</h2><label for="le">E-mail</label><input id="le" type="email" autocomplete="username"><label for="lp" style="margin-top:8px">Wachtwoord</label><input id="lp" type="password" autocomplete="current-password"><p><button class="p" id="li">Aanmelden</button> <span id="lm" class="hint"></span></p></div></div>
-<header class="top"><div><a href="../home/" class="btn">&larr; Home</a><strong>Refunds</strong><button id="so" style="font-size:12px">Afmelden</button></div></header>
+<header class="top"><div><a href="../home/" class="btn">&larr; Home</a><strong><span class="mark" aria-hidden="true"><i></i><i></i></span>Refunds</strong><button id="so" style="font-size:12px">Afmelden</button></div></header>
 <main id="app">
 <div class="bar" id="hotelbar"><span class="hint">Laden…</span></div>
 <div class="bar">
