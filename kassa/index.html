@@ -525,6 +525,7 @@ db.collection("hotels").onSnapshot(onHotels,showErr);
 }).catch(showErr);
 })();
 </script>
+<script src="kassa-wissen.js"></script>
 <div id="noaccess" hidden style="max-width:600px;margin:40px auto;padding:0 14px"><div class="card"><h2>Nog niet beschikbaar</h2><p class="hint">Deze module is in opbouw en voorlopig enkel toegankelijk voor beheerders.</p><p><a href="../home/" class="btn">&larr; Terug naar home</a></p></div></div>
 <script>/* Voorlopig enkel voor beheerders */claude.use("user").then(function(u){return u.canEdit()}).then(function(a){if(!a){document.querySelector("main").hidden=true;document.getElementById("noaccess").hidden=false}})</script>
 </body>
